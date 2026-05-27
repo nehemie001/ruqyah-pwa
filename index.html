@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0A0E1A" />
+  <meta name="description" content="Générez votre programme personnalisé de Ruqyah Shar'iyya basé sur le Coran et la Sunna." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Ruqyah" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="application-name" content="Ruqyah Shar'iyya" />
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="Ruqyah Shar'iyya — Protection Spirituelle" />
+  <meta property="og:description" content="Programme personnalisé de protection spirituelle basé sur le Coran et la Sunna." />
+  <meta property="og:type" content="website" />
+
+  <title>Ruqyah Shar'iyya — Protection Spirituelle</title>
+
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="manifest.json" />
+
+  <!-- Apple Touch Icons -->
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="152x152" href="icons/icon-152.png" />
+  <link rel="apple-touch-icon" sizes="120x120" href="icons/icon-120.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="icons/icon-32.png" />
+
+  <!-- Apple Splash Screens -->
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --gold: #C9A84C;
+      --gold-light: #E8C97A;
+      --gold-dim: rgba(201,168,76,0.15);
+      --gold-dim2: rgba(201,168,76,0.08);
+      --green: #1B6B4A;
+      --green-light: #2A9B6A;
+      --green-dim: rgba(27,107,74,0.2);
+      --white: #F0EDE6;
+      --white-dim: rgba(240,237,230,0.6);
+      --white-faint: rgba(240,237,230,0.15);
+      --border: rgba(201,168,76,0.2);
+      --border-green: rgba(42,155,106,0.3);
+      --bg: #0A0E1A;
+      --bg-card: rgba(255,255,255,0.04);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    html { height: 100%; background: var(--bg); }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      font-family: 'Georgia', 'Times New Roman', serif;
+      color: var(--white);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      padding-top: var(--safe-top);
+      padding-bottom: var(--safe-bottom);
+    }
+
+    #bg-pattern {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background:
+        radial-gradient(ellipse at 20% 20%, rgba(201,168,76,0.07) 0%, transparent 55%),
+        radial-gradient(ellipse at 80% 80%, rgba(27,107,74,0.09) 0%, transparent 55%),
+        radial-gradient(ellipse at 50% 50%, rgba(201,168,76,0.03) 0%, transparent 75%);
+    }
+
+    #app {
+      position: relative; z-index: 1;
+      max-width: 480px; margin: 0 auto;
+      padding: 0 16px 60px;
+      min-height: 100vh;
+    }
+
+    /* ── INSTALL BANNER ── */
+    #install-banner {
+      display: none;
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 999;
+      background: linear-gradient(135deg, #0D1220, #111827);
+      border-top: 1px solid var(--border);
+      padding: 14px 16px calc(14px + var(--safe-bottom));
+      flex-direction: column; gap: 10px;
+      box-shadow: 0 -8px 32px rgba(0,0,0,0.5);
+    }
+    #install-banner.show { display: flex; }
+    .install-banner-row { display: flex; align-items: center; gap: 12px; }
+    .install-icon { width: 44px; height: 44px; border-radius: 12px; background: var(--gold-dim); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+    .install-text h3 { font-size: 14px; color: var(--white); font-weight: 400; margin-bottom: 2px; }
+    .install-text p { font-size: 12px; color: var(--white-dim); }
+    .install-btn { background: linear-gradient(135deg, var(--gold), #A07830); border: none; border-radius: 10px; padding: 10px 20px; font-size: 13px; color: #0A0E1A; font-weight: 700; cursor: pointer; font-family: Georgia, serif; white-space: nowrap; }
+    .install-dismiss { background: transparent; border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; font-size: 13px; color: var(--white-dim); cursor: pointer; font-family: Georgia, serif; }
+
+    /* ── IOS BANNER ── */
+    #ios-banner {
+      display: none;
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 999;
+      background: linear-gradient(135deg, #0D1220, #111827);
+      border-top: 1px solid var(--border);
+      padding: 16px calc(16px + var(--safe-bottom));
+      box-shadow: 0 -8px 32px rgba(0,0,0,0.5);
+    }
+    #ios-banner.show { display: block; }
+    .ios-banner-inner { max-width: 480px; margin: 0 auto; }
+    .ios-banner-title { font-size: 14px; color: var(--gold); margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+    .ios-banner-steps { font-size: 12px; color: var(--white-dim); line-height: 1.8; }
+    .ios-banner-steps span { color: var(--white); }
+    .ios-close { float: right; background: none; border: none; color: var(--white-dim); font-size: 18px; cursor: pointer; line-height: 1; }
+
+    /* ── OFFLINE TOAST ── */
+    #offline-toast {
+      display: none; position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+      z-index: 998; background: rgba(27,107,74,0.9); border: 1px solid var(--border-green);
+      border-radius: 12px; padding: 10px 20px; font-size: 13px; color: var(--white);
+      backdrop-filter: blur(8px); white-space: nowrap;
+    }
+    #offline-toast.show { display: block; }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeIn { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes fadeInFast { from{opacity:0} to{opacity:1} }
+    @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+    @keyframes spin { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+    @keyframes pulse { 0%,100%{opacity:0.25;transform:scale(0.8)} 50%{opacity:1;transform:scale(1)} }
+    @keyframes glow { 0%,100%{box-shadow:0 4px 20px rgba(201,168,76,0.2)} 50%{box-shadow:0 4px 32px rgba(201,168,76,0.45)} }
+    @keyframes ripple { 0%{transform:scale(0);opacity:0.4} 100%{transform:scale(2.5);opacity:0} }
+
+    .fade-in { animation: fadeIn 0.55s cubic-bezier(.22,.68,0,1.2) both; }
+    .fade-in-fast { animation: fadeInFast 0.3s ease both; }
+
+    /* ── HERO ── */
+    #hero { padding-top: 56px; text-align: center; }
+    .hero-moon { font-size: 60px; animation: float 3.5s ease-in-out infinite; margin-bottom: 20px; display: block; }
+    .badge {
+      display: inline-block; background: var(--gold-dim); border: 1px solid var(--border);
+      border-radius: 20px; padding: 4px 16px; font-size: 11px; color: var(--gold);
+      letter-spacing: 2px; text-transform: uppercase; margin-bottom: 20px;
+    }
+    .hero-title { font-size: 28px; font-weight: 400; color: var(--white); line-height: 1.35; margin-bottom: 14px; }
+    .hero-title span { color: var(--gold); }
+    .hero-subtitle { font-size: 15px; color: var(--white-dim); line-height: 1.75; max-width: 340px; margin: 0 auto 32px; }
+    .feature-list { display: flex; flex-direction: column; gap: 10px; align-items: center; margin-bottom: 36px; }
+    .feature-item {
+      display: flex; align-items: center; gap: 10px;
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 11px 16px; width: 100%; max-width: 320px;
+    }
+    .feature-item span:first-child { font-size: 18px; flex-shrink: 0; }
+    .feature-item span:last-child { font-size: 13px; color: var(--white-dim); text-align: left; }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--gold), #A07830);
+      border: none; border-radius: 16px; padding: 16px 44px;
+      font-size: 16px; color: #0A0E1A; font-weight: 700; cursor: pointer;
+      font-family: Georgia, serif; letter-spacing: 0.5px;
+      animation: glow 2.5s ease infinite; transition: transform 0.15s;
+    }
+    .btn-primary:active { transform: scale(0.96); }
+    .hero-bismillah { font-size: 11px; color: var(--white-faint); margin-top: 16px; }
+
+    /* ── QUIZ ── */
+    #quiz { padding-top: 20px; }
+    .progress-bar-wrap { margin-bottom: 24px; }
+    .progress-bar-label { display: flex; justify-content: space-between; margin-bottom: 7px; }
+    .progress-bar-label span { font-size: 12px; color: var(--white-dim); }
+    .progress-bar-label span:last-child { color: var(--gold); }
+    .progress-track { height: 3px; background: rgba(255,255,255,0.08); border-radius: 2px; }
+    .progress-fill { height: 100%; border-radius: 2px; background: linear-gradient(90deg, var(--green-light), var(--gold)); transition: width 0.45s cubic-bezier(.4,0,.2,1); }
+
+    .question-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 20px; padding: 24px 20px; margin-bottom: 18px; text-align: center;
+    }
+    .question-icon { font-size: 36px; margin-bottom: 12px; display: block; }
+    .question-title { font-size: 18px; font-weight: 400; color: var(--white); margin-bottom: 6px; }
+    .question-subtitle { font-size: 13px; color: var(--white-dim); }
+
+    .options-grid { display: grid; gap: 10px; margin-bottom: 22px; }
+    .options-grid.two-col { grid-template-columns: 1fr 1fr; }
+    .options-grid.one-col { grid-template-columns: 1fr; }
+
+    .option-btn {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px 12px; cursor: pointer;
+      color: var(--white); font-size: 13px; font-family: Georgia, serif;
+      display: flex; align-items: center; gap: 8px; text-align: left;
+      transition: all 0.2s ease; -webkit-tap-highlight-color: transparent;
+      position: relative; overflow: hidden;
+    }
+    .option-btn.active {
+      background: linear-gradient(135deg, var(--green-dim), var(--gold-dim));
+      border-color: var(--gold); color: var(--gold);
+      transform: scale(1.01);
+    }
+    .option-btn .opt-icon { font-size: 18px; flex-shrink: 0; }
+    .option-btn .opt-label { flex: 1; line-height: 1.3; }
+    .option-btn .opt-check { color: var(--gold); font-size: 14px; margin-left: auto; }
+
+    .quiz-nav { display: flex; gap: 10px; }
+    .btn-back {
+      flex: 1; background: transparent; border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px; color: var(--white-dim);
+      font-size: 14px; cursor: pointer; font-family: Georgia, serif; transition: all 0.2s;
+    }
+    .btn-back:active { background: var(--bg-card); }
+    .btn-next {
+      flex: 2; border: none; border-radius: 14px; padding: 14px;
+      font-size: 15px; font-weight: 700; font-family: Georgia, serif; transition: all 0.2s;
+    }
+    .btn-next.enabled {
+      background: linear-gradient(135deg, var(--gold), #A07830);
+      color: #0A0E1A; cursor: pointer;
+    }
+    .btn-next.disabled {
+      background: rgba(255,255,255,0.05); color: var(--white-faint); cursor: not-allowed;
+    }
+    .btn-next.enabled:active { transform: scale(0.97); }
+
+    /* ── LOADER ── */
+    #loader { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; text-align: center; }
+    .loader-icon { font-size: 52px; animation: spin 2.5s linear infinite; margin-bottom: 24px; }
+    .loader-title { font-size: 20px; color: var(--gold); font-weight: 400; margin-bottom: 10px; }
+    .loader-sub { font-size: 14px; color: var(--white-dim); line-height: 1.6; margin-bottom: 32px; }
+    .loader-dots { display: flex; gap: 10px; justify-content: center; }
+    .loader-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--gold); }
+    .loader-dot:nth-child(1) { animation: pulse 1.4s ease-in-out 0s infinite; }
+    .loader-dot:nth-child(2) { animation: pulse 1.4s ease-in-out 0.35s infinite; }
+    .loader-dot:nth-child(3) { animation: pulse 1.4s ease-in-out 0.7s infinite; }
+
+    /* ── RESULT ── */
+    #result { padding-top: 20px; }
+    .result-header { text-align: center; margin-bottom: 26px; }
+    .result-star { font-size: 38px; margin-bottom: 8px; display: block; }
+    .result-title { font-size: 22px; font-weight: 400; color: var(--white); }
+    .result-title span { color: var(--gold); }
+
+    .intro-card {
+      background: linear-gradient(135deg, var(--green-dim), var(--gold-dim));
+      border: 1px solid var(--border-green);
+      border-radius: 20px; padding: 20px; margin-bottom: 18px;
+    }
+    .intro-text { font-size: 13px; color: var(--white-dim); line-height: 1.85; margin-bottom: 10px; }
+    .intro-objectif { font-size: 14px; color: var(--gold); font-style: italic; }
+
+    .accordion { margin-bottom: 11px; }
+    .accordion-header {
+      width: 100%; background: var(--bg-card); border: 1px solid rgba(201,168,76,0.1);
+      border-radius: 18px; padding: 16px 20px; cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center;
+      color: var(--white); font-family: Georgia, serif; transition: border-color 0.3s;
+    }
+    .accordion-header.open { border-color: var(--border); border-radius: 18px 18px 0 0; }
+    .accordion-title { font-size: 15px; font-weight: 400; text-align: left; }
+    .accordion-arrow { color: var(--gold); font-size: 20px; transition: transform 0.3s; flex-shrink: 0; }
+    .accordion-arrow.open { transform: rotate(180deg); }
+    .accordion-body {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-top: none; border-radius: 0 0 18px 18px;
+      padding: 4px 18px 18px; display: none;
+    }
+    .accordion-body.open { display: block; animation: fadeInFast 0.25s ease; }
+
+    .pratique-item {
+      background: rgba(255,255,255,0.03); border: 1px solid rgba(201,168,76,0.1);
+      border-radius: 12px; padding: 13px; margin-bottom: 10px;
+    }
+    .pratique-item:last-child { margin-bottom: 0; }
+    .pratique-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; gap: 8px; }
+    .pratique-name { font-size: 14px; color: var(--gold); flex: 1; }
+    .pratique-timing {
+      font-size: 10px; color: var(--green-light); background: var(--green-dim);
+      border: 1px solid var(--border-green); border-radius: 8px; padding: 2px 8px;
+      white-space: nowrap; flex-shrink: 0;
+    }
+    .pratique-detail { font-size: 13px; color: var(--white-dim); line-height: 1.65; }
+
+    .conseil-item {
+      background: rgba(255,255,255,0.03); border-left: 2px solid var(--gold);
+      border-radius: 0 10px 10px 0; padding: 10px 14px; margin-bottom: 8px;
+      font-size: 13px; color: var(--white-dim); line-height: 1.65;
+    }
+    .conseil-item:last-child { margin-bottom: 0; }
+
+    .doua-item {
+      background: rgba(255,255,255,0.03); border: 1px solid rgba(201,168,76,0.1);
+      border-radius: 12px; padding: 14px; margin-bottom: 12px;
+    }
+    .doua-item:last-child { margin-bottom: 0; }
+    .doua-label { font-size: 11px; color: var(--green-light); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+    .doua-arabic { font-size: 20px; color: var(--gold); text-align: right; direction: rtl; line-height: 1.9; margin-bottom: 8px; font-family: 'Times New Roman', serif; }
+    .doua-transliteration { font-size: 13px; color: var(--white-dim); font-style: italic; margin-bottom: 5px; }
+    .doua-traduction { font-size: 13px; color: var(--white); line-height: 1.6; }
+
+    .message-final {
+      background: linear-gradient(135deg, var(--gold-dim2), rgba(27,107,74,0.08));
+      border: 1px solid var(--border); border-radius: 20px;
+      padding: 20px; margin: 10px 0 20px; text-align: center;
+    }
+    .message-final-icon { font-size: 24px; margin-bottom: 12px; display: block; }
+    .message-final-text { font-size: 13px; color: var(--white-dim); line-height: 1.85; white-space: pre-line; }
+
+    .result-actions { display: flex; flex-direction: column; gap: 11px; margin-bottom: 8px; }
+    .btn-download {
+      background: linear-gradient(135deg, var(--gold), #A07830);
+      border: none; border-radius: 14px; padding: 15px;
+      font-size: 15px; color: #0A0E1A; font-weight: 700; cursor: pointer;
+      font-family: Georgia, serif; box-shadow: 0 4px 20px rgba(201,168,76,0.25);
+      transition: transform 0.15s;
+    }
+    .btn-download:active { transform: scale(0.97); }
+    .btn-restart {
+      background: transparent; border: 1px solid var(--border);
+      border-radius: 14px; padding: 13px; font-size: 14px;
+      color: var(--white-dim); cursor: pointer; font-family: Georgia, serif; transition: all 0.2s;
+    }
+    .btn-restart:active { background: var(--bg-card); }
+
+    .footer-ayat { text-align: center; padding: 18px 0 8px; }
+    .footer-ayat p { font-size: 11px; color: var(--white-faint); line-height: 1.8; }
+
+    /* ── UTILS ── */
+    .hidden { display: none !important; }
+    button { -webkit-tap-highlight-color: transparent; }
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(201,168,76,0.3); border-radius: 2px; }
+  </style>
+</head>
+<body>
+
+<div id="bg-pattern"></div>
+
+<!-- INSTALL BANNER (Android / Chrome) -->
+<div id="install-banner">
+  <div class="install-banner-row">
+    <div class="install-icon">☽</div>
+    <div class="install-text">
+      <h3>Installer l'application</h3>
+      <p>Accès rapide depuis votre écran d'accueil</p>
+    </div>
+  </div>
+  <div class="install-banner-row">
+    <button class="install-btn" onclick="installApp()">Installer</button>
+    <button class="install-dismiss" onclick="dismissInstall()">Plus tard</button>
+  </div>
+</div>
+
+<!-- IOS INSTALL BANNER -->
+<div id="ios-banner">
+  <div class="ios-banner-inner">
+    <button class="ios-close" onclick="document.getElementById('ios-banner').classList.remove('show')">✕</button>
+    <div class="ios-banner-title">☽ Installer sur iPhone / iPad</div>
+    <div class="ios-banner-steps">
+      1. Appuyez sur <span>Partager</span> (icône ⬆ en bas de Safari)<br>
+      2. Faites défiler et appuyez sur <span>« Sur l'écran d'accueil »</span><br>
+      3. Appuyez sur <span>Ajouter</span> — l'app apparaît comme une vraie application ✓
+    </div>
+  </div>
+</div>
+
+<!-- OFFLINE TOAST -->
+<div id="offline-toast">📶 Mode hors-ligne activé — tout fonctionne !</div>
+
+<!-- APP -->
+<div id="app">
+
+  <!-- HERO -->
+  <section id="hero" class="fade-in">
+    <span class="hero-moon">☽</span>
+    <div class="badge">Ruqyah Shar'iyya</div>
+    <h1 class="hero-title">Programme Personnalisé de<br><span>Protection Spirituelle</span></h1>
+    <p class="hero-subtitle">
+      Découvrez une routine de Ruqyah Shar'iyya adaptée à votre situation,
+      fondée exclusivement sur le Coran et la Sunna.
+    </p>
+    <div class="feature-list">
+      <div class="feature-item"><span>🛡️</span><span>Protection basée sur le Coran et la Sunna</span></div>
+      <div class="feature-item"><span>🤲</span><span>Approche islamique authentique et pure</span></div>
+      <div class="feature-item"><span>✨</span><span>Programme 100% personnalisé</span></div>
+      <div class="feature-item"><span>📴</span><span>Fonctionne hors-ligne — pas de connexion requise</span></div>
+    </div>
+    <button class="btn-primary" onclick="startQuiz()">Commencer ✦</button>
+    <p class="hero-bismillah">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</p>
+  </section>
+
+  <!-- QUIZ -->
+  <section id="quiz" class="hidden">
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-label">
+        <span id="progress-label">1 / 8</span>
+        <span id="progress-pct">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+      </div>
+    </div>
+    <div class="question-card">
+      <span class="question-icon" id="q-icon"></span>
+      <h2 class="question-title" id="q-title"></h2>
+      <p class="question-subtitle" id="q-subtitle"></p>
+    </div>
+    <div class="options-grid" id="options-grid"></div>
+    <div class="quiz-nav" id="quiz-nav">
+      <button class="btn-back hidden" id="btn-back" onclick="prevQuestion()">← Retour</button>
+      <button class="btn-next disabled" id="btn-next" onclick="nextQuestion()">Continuer →</button>
+    </div>
+  </section>
+
+  <!-- LOADER -->
+  <section id="loader" class="hidden">
+    <div class="loader-icon">✦</div>
+    <h2 class="loader-title">Génération de votre programme...</h2>
+    <p class="loader-sub">Allah est le Seul Protecteur et le Seul Guérisseur</p>
+    <div class="loader-dots">
+      <div class="loader-dot"></div>
+      <div class="loader-dot"></div>
+      <div class="loader-dot"></div>
+    </div>
+  </section>
+
+  <!-- RESULT -->
+  <section id="result" class="hidden">
+    <div class="result-header">
+      <span class="result-star">✦</span>
+      <div class="badge">Votre programme</div>
+      <h1 class="result-title">Protection Spirituelle <span>Personnalisée</span></h1>
+    </div>
+    <div class="intro-card" id="result-intro-card">
+      <p class="intro-text" id="result-intro"></p>
+      <p class="intro-objectif" id="result-objectif"></p>
+    </div>
+    <div id="result-sections"></div>
+    <div class="message-final" id="result-message">
+      <span class="message-final-icon">🤲</span>
+      <div class="message-final-text" id="result-message-text"></div>
+    </div>
+    <div class="result-actions">
+      <button class="btn-download" onclick="downloadProgram()">📥 Télécharger mon programme</button>
+      <button class="btn-restart" onclick="restartApp()">↺ Recommencer le questionnaire</button>
+    </div>
+    <div class="footer-ayat">
+      <p>اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ<br>Ayat al-Kursi — Al-Baqara 2:255</p>
+    </div>
+  </section>
+
+</div><!-- #app -->
+
+<script>
+// ════════════════════════════════════════════
+//  DATA
+// ════════════════════════════════════════════
+const QUESTIONS = [
+  {
+    id: "objectif", icon: "🌟",
+    question: "Quel est votre objectif principal ?",
+    subtitle: "Choisissez ce qui vous correspond le mieux",
+    options: [
+      { value: "protection_quotidienne", label: "Protection quotidienne", icon: "🛡️" },
+      { value: "mauvais_oeil", label: "Mauvais œil", icon: "👁️" },
+      { value: "angoisses", label: "Angoisses / oppression", icon: "🫧" },
+      { value: "protection_maison", label: "Protection de la maison", icon: "🏠" },
+      { value: "protection_enfants", label: "Protection des enfants", icon: "👶" },
+      { value: "renforcer_foi", label: "Renforcer sa foi", icon: "📖" },
+      { value: "sommeil", label: "Troubles du sommeil", icon: "🌙" },
+      { value: "paix_interieure", label: "Paix intérieure", icon: "🕊️" },
+    ]
+  },
+  {
+    id: "duree", icon: "⏳",
+    question: "Depuis combien de temps ressentez-vous cela ?",
+    subtitle: "Soyez honnête avec vous-même",
+    options: [
+      { value: "jours", label: "Quelques jours", icon: "🌅" },
+      { value: "semaines", label: "Quelques semaines", icon: "📅" },
+      { value: "mois", label: "Plusieurs mois", icon: "🗓️" },
+      { value: "longtemps", label: "Très longtemps", icon: "⌛" },
+    ]
+  },
+  {
+    id: "niveau", icon: "📊",
+    question: "Quel est votre niveau de pratique spirituelle ?",
+    subtitle: "Aucun jugement, soyez sincère",
+    options: [
+      { value: "debutant", label: "Débutant", icon: "🌱" },
+      { value: "intermediaire", label: "Intermédiaire", icon: "🌿" },
+      { value: "regulier", label: "Régulier", icon: "🌳" },
+      { value: "pratiquant", label: "Très pratiquant", icon: "✨" },
+    ]
+  },
+  {
+    id: "routine_type", icon: "⚙️",
+    question: "Souhaitez-vous une routine...",
+    subtitle: "Adaptée à votre rythme de vie",
+    options: [
+      { value: "simple", label: "Simple et rapide", icon: "💧" },
+      { value: "moderee", label: "Modérée et équilibrée", icon: "🌊" },
+      { value: "complete", label: "Complète et profonde", icon: "🌀" },
+    ]
+  },
+  {
+    id: "temps", icon: "⏰",
+    question: "Combien de temps pouvez-vous consacrer chaque jour ?",
+    subtitle: "Réalisme avant tout",
+    options: [
+      { value: "5min", label: "5 minutes", icon: "⚡" },
+      { value: "10min", label: "10 minutes", icon: "🕐" },
+      { value: "20min", label: "20 minutes", icon: "🕑" },
+      { value: "30min", label: "30 minutes et plus", icon: "🕒" },
+    ]
+  },
+  {
+    id: "moments", icon: "🌤️", multiple: true,
+    question: "Souhaitez-vous inclure des routines...",
+    subtitle: "Sélectionnez tout ce qui vous convient",
+    options: [
+      { value: "matin", label: "Routines du matin", icon: "🌄" },
+      { value: "soir", label: "Routines du soir", icon: "🌆" },
+      { value: "sommeil", label: "Avant de dormir", icon: "🌙" },
+      { value: "maison", label: "Protection de la maison", icon: "🏡" },
+      { value: "famille", label: "Protection familiale", icon: "👨‍👩‍👧" },
+    ]
+  },
+  {
+    id: "enfants", icon: "👶",
+    question: "Avez-vous des enfants ?",
+    subtitle: "Pour personnaliser les invocations",
+    options: [
+      { value: "oui", label: "Oui", icon: "✅" },
+      { value: "non", label: "Non", icon: "❌" },
+    ]
+  },
+  {
+    id: "contenu", icon: "📋", multiple: true,
+    question: "Souhaitez-vous recevoir...",
+    subtitle: "Choisissez tout ce qui vous intéresse",
+    options: [
+      { value: "sourates", label: "Des sourates", icon: "📖" },
+      { value: "douas", label: "Des invocations (dou'as)", icon: "🤲" },
+      { value: "conseils", label: "Des conseils spirituels", icon: "💡" },
+      { value: "routines", label: "Des routines complètes", icon: "📋" },
+    ]
+  }
+];
+
+// ════════════════════════════════════════════
+//  STATE
+// ════════════════════════════════════════════
+let currentQ = 0;
+let answers = {};
+let selected = null;
+let multiSelected = [];
+let currentProgram = null;
+
+// ════════════════════════════════════════════
+//  NAVIGATION
+// ════════════════════════════════════════════
+function show(id) {
+  ['hero','quiz','loader','result'].forEach(s => {
+    document.getElementById(s).classList.add('hidden');
+    document.getElementById(s).classList.remove('fade-in');
+  });
+  const el = document.getElementById(id);
+  el.classList.remove('hidden');
+  el.classList.add('fade-in');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function startQuiz() {
+  currentQ = 0; answers = {}; selected = null; multiSelected = [];
+  renderQuestion();
+  show('quiz');
+}
+
+function restartApp() {
+  startQuiz();
+}
+
+// ════════════════════════════════════════════
+//  QUIZ RENDERING
+// ════════════════════════════════════════════
+function renderQuestion() {
+  const q = QUESTIONS[currentQ];
+  const pct = Math.round((currentQ / QUESTIONS.length) * 100);
+
+  document.getElementById('progress-label').textContent = `${currentQ + 1} / ${QUESTIONS.length}`;
+  document.getElementById('progress-pct').textContent = `${pct}%`;
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('q-icon').textContent = q.icon;
+  document.getElementById('q-title').textContent = q.question;
+  document.getElementById('q-subtitle').textContent = q.subtitle;
+
+  const grid = document.getElementById('options-grid');
+  grid.className = 'options-grid ' + (q.options.length > 4 ? 'two-col' : 'one-col');
+  grid.innerHTML = '';
+
+  q.options.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.dataset.value = opt.value;
+    const isActive = q.multiple
+      ? multiSelected.includes(opt.value)
+      : selected === opt.value;
+    if (isActive) btn.classList.add('active');
+    btn.innerHTML = `
+      <span class="opt-icon">${opt.icon}</span>
+      <span class="opt-label">${opt.label}</span>
+      ${isActive ? '<span class="opt-check">✓</span>' : ''}
+    `;
+    btn.addEventListener('click', () => handleSelect(opt.value));
+    grid.appendChild(btn);
+  });
+
+  const backBtn = document.getElementById('btn-back');
+  if (currentQ > 0) backBtn.classList.remove('hidden');
+  else backBtn.classList.add('hidden');
+
+  const nextBtn = document.getElementById('btn-next');
+  nextBtn.textContent = currentQ === QUESTIONS.length - 1 ? 'Générer mon programme ✦' : 'Continuer →';
+  updateNextBtn();
+}
+
+function handleSelect(value) {
+  const q = QUESTIONS[currentQ];
+  if (q.multiple) {
+    const idx = multiSelected.indexOf(value);
+    if (idx === -1) multiSelected.push(value);
+    else multiSelected.splice(idx, 1);
+  } else {
+    selected = value;
+  }
+  renderQuestion();
+}
+
+function updateNextBtn() {
+  const q = QUESTIONS[currentQ];
+  const hasVal = q.multiple ? multiSelected.length > 0 : selected !== null;
+  const btn = document.getElementById('btn-next');
+  btn.className = 'btn-next ' + (hasVal ? 'enabled' : 'disabled');
+  btn.disabled = !hasVal;
+}
+
+function prevQuestion() {
+  if (currentQ === 0) return;
+  currentQ--;
+  const q = QUESTIONS[currentQ];
+  if (q.multiple) {
+    multiSelected = Array.isArray(answers[q.id]) ? [...answers[q.id]] : [];
+    selected = null;
+  } else {
+    selected = answers[q.id] || null;
+    multiSelected = [];
+  }
+  renderQuestion();
+}
+
+function nextQuestion() {
+  const q = QUESTIONS[currentQ];
+  const val = q.multiple ? [...multiSelected] : selected;
+  if (!val || (Array.isArray(val) && val.length === 0)) return;
+
+  answers[q.id] = val;
+  saveProgress();
+
+  if (currentQ < QUESTIONS.length - 1) {
+    currentQ++;
+    selected = null;
+    multiSelected = [];
+    renderQuestion();
+  } else {
+    show('loader');
+    setTimeout(() => {
+      currentProgram = generateProgram(answers);
+      renderResult(currentProgram);
+      show('result');
+    }, 2300);
+  }
+}
+
+// ════════════════════════════════════════════
+//  PROGRAM GENERATOR
+// ════════════════════════════════════════════
+function generateProgram(ans) {
+  const obj = ans.objectif;
+  const niveau = ans.niveau;
+  const temps = ans.temps;
+  const moments = ans.moments || [];
+  const contenu = ans.contenu || [];
+  const hasEnfants = ans.enfants === 'oui';
+  const isSimple = ans.routine_type === 'simple' || temps === '5min';
+  const isComplete = ans.routine_type === 'complete' || temps === '30min';
+
+  const objectifLabels = {
+    protection_quotidienne: "renforcer votre protection spirituelle quotidienne",
+    mauvais_oeil: "vous protéger du mauvais œil et de l'envie",
+    angoisses: "apaiser vos angoisses et lever l'oppression spirituelle",
+    protection_maison: "purifier et protéger votre foyer",
+    protection_enfants: "protéger vos enfants par la parole d'Allah",
+    renforcer_foi: "renforcer votre foi et votre lien avec Allah",
+    sommeil: "retrouver un sommeil paisible sous la protection d'Allah",
+    paix_interieure: "retrouver la paix du cœur et la sérénité",
+  };
+
+  const intro = `Bismillah Ar-Rahman Ar-Rahim. Voici votre programme personnalisé de protection spirituelle, élaboré selon vos réponses et fondé exclusivement sur le Coran et la Sunna authentique. Rappelez-vous toujours : la protection véritable vient d'Allah seul. La Ruqyah Shar'iyya est une cause, et le résultat appartient à Allah.`;
+  const objectifTexte = objectifLabels[obj] || "renforcer votre protection spirituelle";
+
+  const routineMatin = {
+    titre: "🌅 Routine du Matin", type: "routine",
+    pratiques: [
+      { name: "Ayat al-Kursi (Al-Baqara : 255)", detail: "Réciter 1 fois après Fajr avec présence du cœur — le plus grand verset de protection", timing: "Après Fajr" },
+      { name: "Al-Ikhlāṣ, Al-Falaq, An-Nās", detail: "Réciter 3 fois chacune, souffler légèrement dans les mains et les passer sur le corps", timing: "Matin" },
+    ]
+  };
+  if (!isSimple) routineMatin.pratiques.push({ name: "Dou'a de protection générale", detail: "A'ūdhu bi-kalimāti-Llāhi t-tāmmāti min sharri mā khalaq — Je cherche protection auprès des paroles parfaites d'Allah contre le mal de ce qu'Il a créé", timing: "Matin" });
+  if (isComplete) routineMatin.pratiques.push({ name: "Bismillāhi lladhī lā yaḍurru...", detail: "Au nom d'Allah, par le nom duquel rien ne peut nuire sur la terre ni dans le ciel — Réciter 3 fois le matin", timing: "Matin" });
+
+  const routineSoir = {
+    titre: "🌆 Routine du Soir", type: "routine",
+    pratiques: [
+      { name: "Ayat al-Kursi", detail: "Réciter après 'Asr — protection jusqu'au soir", timing: "Après 'Asr" },
+      { name: "Al-Ikhlāṣ, Al-Falaq, An-Nās", detail: "Réciter 3 fois chacune avec les mains soufflées passées sur le corps", timing: "Soir" },
+    ]
+  };
+  if (obj === 'mauvais_oeil' || obj === 'angoisses') routineSoir.pratiques.push({ name: "Al-Fātiha (7 récitations sur soi)", detail: "Réciter avec foi profonde, poser la main sur la poitrine, et invoquer Allah pour le soulagement", timing: "Soir" });
+
+  const routineSommeil = {
+    titre: "🌙 Avant de Dormir", type: "routine",
+    pratiques: [
+      { name: "Ayat al-Kursi", detail: "Protection nocturne absolue — Aucun diable ne peut approcher jusqu'au matin, par la permission d'Allah", timing: "Avant de dormir" },
+      { name: "Al-Ikhlāṣ, Al-Falaq, An-Nās", detail: "3 fois chacune avec souffle dans les mains passées sur le corps (3 passages)", timing: "Avant de dormir" },
+      { name: "Deux derniers versets Al-Baqara (285-286)", detail: "Le Prophète ﷺ a dit : ils suffisent — protection, miséricorde et sérénité nocturne", timing: "Avant de dormir" },
+    ]
+  };
+
+  const protectionMaison = {
+    titre: "🏠 Protection de la Maison", type: "routine",
+    pratiques: [
+      { name: "Sourate Al-Baqara (hebdomadaire)", detail: "Le diable fuit la maison où Al-Baqara est récitée — À réciter en une ou plusieurs fois dans la semaine", timing: "Hebdomadaire" },
+      { name: "Bismillah en entrant", detail: "En entrant dans la maison, dire Bismillah — le diable ne trouve ni refuge ni nourriture", timing: "Quotidien" },
+      { name: "Dhikr quotidien dans le foyer", detail: "Maintenir le rappel d'Allah vivant dans la maison : Coran, invocations, prière collective", timing: "Quotidien" },
+    ]
+  };
+
+  const protectionEnfants = hasEnfants ? {
+    titre: "👶 Protection des Enfants", type: "routine",
+    pratiques: [
+      { name: "Invocation du Prophète ﷺ pour les enfants", detail: "A'ūdhu bi-kalimāti-Llāhi t-tāmmati min kulli shayṭānin wa hāmmah, wa min kulli 'aynin lāmmah — Réciter sur les enfants chaque soir", timing: "Soir" },
+      { name: "Al-Fātiha, Al-Falaq, An-Nās sur les enfants", detail: "Souffler légèrement et passer les mains avec douceur sur l'enfant — moment de sécurité et d'amour", timing: "Quotidien" },
+      { name: "Discrétion et Mā shā' Allah", detail: "Ne pas exposer excessivement les bienfaits des enfants, dire Mā shā' Allah pour les protéger du mauvais œil", timing: "En permanence" },
+    ]
+  } : null;
+
+  const conseilsSection = {
+    titre: "💎 Conseils Spirituels", type: "conseils",
+    items: [
+      "🕌 Préservez les 5 prières — elles sont le pilier de toute protection. Allah protège celui qui préserve sa prière.",
+      "📿 Multipliez l'istighfār (le repentir) — le péché affaiblit la protection, le repentir la restaure.",
+      "🤲 La sadaqa repousse les malheurs — donner, même peu et avec sincérité, est une protection invisible.",
+      "📖 Faites vivre le Coran dans votre foyer — une maison sans Coran est une maison vide spirituellement.",
+      "⚖️ Gardez l'équilibre — ne voyez pas l'invisible derrière chaque difficulté. L'épreuve peut être une élévation.",
+      niveau === 'debutant' ? "🌱 Commencez petit et soyez constant — Allah aime les actes réguliers même s'ils sont peu nombreux." : "✨ Votre niveau vous permet d'approfondir — ajoutez les dou'as du matin/soir de manière systématique.",
+    ]
+  };
+
+  const douasSection = {
+    titre: "🤲 Invocations Recommandées", type: "douas",
+    items: [
+      { label: "Protection générale du soir", arabic: "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ", transliteration: "A'ūdhu bi-kalimāti-Llāhi t-tāmmāti min sharri mā khalaq", traduction: "Je cherche protection auprès des paroles parfaites d'Allah contre le mal de ce qu'Il a créé" },
+      { label: "Protection matin et soir", arabic: "بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ", transliteration: "Bismillāhi lladhī lā yaḍurru ma'a-smihī shay'un", traduction: "Au nom d'Allah, par le nom duquel rien ne peut nuire sur la terre ni dans le ciel" },
+      { label: "En cas d'angoisse", arabic: "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ", transliteration: "Allāhumma innī a'ūdhu bika mina l-hammi wa l-ḥazan", traduction: "Ô Allah, je cherche refuge auprès de Toi contre l'angoisse et la tristesse" },
+    ]
+  };
+
+  const sections = [];
+  if (moments.includes('matin') || contenu.includes('routines')) sections.push(routineMatin);
+  if (moments.includes('soir') || contenu.includes('routines')) sections.push(routineSoir);
+  if (moments.includes('sommeil') || contenu.includes('routines')) sections.push(routineSommeil);
+  if (moments.includes('maison') || obj === 'protection_maison') sections.push(protectionMaison);
+  if ((moments.includes('famille') || obj === 'protection_enfants') && protectionEnfants) sections.push(protectionEnfants);
+  if (sections.length === 0) { sections.push(routineMatin); sections.push(routineSommeil); }
+  if (contenu.includes('conseils') || contenu.length === 0) sections.push(conseilsSection);
+  if (contenu.includes('douas')) sections.push(douasSection);
+
+  const messageFinal = `بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ\n\nLa protection véritable vient d'Allah seul. Restez constant dans le rappel, persévérant dans la prière, et confiez-vous à Votre Seigneur avec sincérité.\n\nQu'Allah vous protège, vous et votre famille, vous guérisse et vous accorde la sérénité du cœur. Ameen.`;
+
+  return { intro, objectif: `Votre objectif : ${objectifTexte}.`, sections, messageFinal };
+}
+
+// ════════════════════════════════════════════
+//  RESULT RENDERING
+// ════════════════════════════════════════════
+function renderResult(prog) {
+  document.getElementById('result-intro').textContent = prog.intro;
+  document.getElementById('result-objectif').textContent = '« ' + prog.objectif + ' »';
+  document.getElementById('result-message-text').textContent = prog.messageFinal;
+
+  const container = document.getElementById('result-sections');
+  container.innerHTML = '';
+
+  prog.sections.forEach((section, i) => {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'accordion';
+
+    const header = document.createElement('button');
+    header.className = 'accordion-header';
+    header.setAttribute('aria-expanded', 'false');
+    header.innerHTML = `<span class="accordion-title">${section.titre}</span><span class="accordion-arrow" id="arrow-${i}">⌄</span>`;
+    header.addEventListener('click', () => toggleAccordion(i));
+
+    const body = document.createElement('div');
+    body.className = 'accordion-body';
+    body.id = `acc-body-${i}`;
+
+    if (section.type === 'routine') {
+      section.pratiques.forEach(p => {
+        body.innerHTML += `
+          <div class="pratique-item">
+            <div class="pratique-header">
+              <span class="pratique-name">${p.name}</span>
+              <span class="pratique-timing">${p.timing}</span>
+            </div>
+            <p class="pratique-detail">${p.detail}</p>
+          </div>`;
+      });
+    } else if (section.type === 'conseils') {
+      section.items.forEach(item => {
+        body.innerHTML += `<div class="conseil-item">${item}</div>`;
+      });
+    } else if (section.type === 'douas') {
+      section.items.forEach(d => {
+        body.innerHTML += `
+          <div class="doua-item">
+            <div class="doua-label">${d.label}</div>
+            <div class="doua-arabic">${d.arabic}</div>
+            <div class="doua-transliteration">${d.transliteration}</div>
+            <div class="doua-traduction">${d.traduction}</div>
+          </div>`;
+      });
+    }
+
+    wrapper.appendChild(header);
+    wrapper.appendChild(body);
+    container.appendChild(wrapper);
+  });
+
+  // Auto-open first section
+  toggleAccordion(0);
+}
+
+function toggleAccordion(i) {
+  const body = document.getElementById(`acc-body-${i}`);
+  const arrow = document.getElementById(`arrow-${i}`);
+  const header = body.previousElementSibling;
+  const isOpen = body.classList.contains('open');
+  body.classList.toggle('open', !isOpen);
+  arrow.classList.toggle('open', !isOpen);
+  header.classList.toggle('open', !isOpen);
+  header.setAttribute('aria-expanded', !isOpen);
+}
+
+// ════════════════════════════════════════════
+//  DOWNLOAD
+// ════════════════════════════════════════════
+function downloadProgram() {
+  if (!currentProgram) return;
+  let txt = "بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ\n\n";
+  txt += "PROGRAMME PERSONNALISÉ DE PROTECTION SPIRITUELLE\n";
+  txt += "Ruqyah Shar'iyya — Basé sur le Coran et la Sunna\n";
+  txt += "═══════════════════════════════════════════\n\n";
+  txt += currentProgram.intro + "\n\n";
+  txt += currentProgram.objectif + "\n\n";
+  txt += "═══════════════════════════════════════════\n\n";
+  currentProgram.sections.forEach(s => {
+    txt += s.titre + "\n─────────────────────────\n";
+    if (s.type === 'routine') {
+      s.pratiques.forEach(p => { txt += `• ${p.name} [${p.timing}]\n  ${p.detail}\n\n`; });
+    } else if (s.type === 'conseils') {
+      s.items.forEach(item => { txt += `• ${item}\n`; });
+      txt += "\n";
+    } else if (s.type === 'douas') {
+      s.items.forEach(d => { txt += `${d.label}\n${d.arabic}\n${d.transliteration}\n${d.traduction}\n\n`; });
+    }
+    txt += "\n";
+  });
+  txt += "═══════════════════════════════════════════\n";
+  txt += currentProgram.messageFinal + "\n";
+
+  const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'programme-ruqyah-personnalise.txt';
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+// ════════════════════════════════════════════
+//  LOCAL STORAGE (progress save)
+// ════════════════════════════════════════════
+function saveProgress() {
+  try { localStorage.setItem('ruqyah_answers', JSON.stringify(answers)); } catch(e) {}
+}
+
+function loadProgress() {
+  try {
+    const saved = localStorage.getItem('ruqyah_answers');
+    if (saved) answers = JSON.parse(saved);
+  } catch(e) {}
+}
+
+// ════════════════════════════════════════════
+//  PWA — SERVICE WORKER REGISTRATION
+// ════════════════════════════════════════════
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js')
+      .then(reg => console.log('SW registered:', reg.scope))
+      .catch(err => console.log('SW error:', err));
+  });
+}
+
+// ════════════════════════════════════════════
+//  PWA — INSTALL PROMPT
+// ════════════════════════════════════════════
+let deferredPrompt = null;
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  // Show banner after short delay
+  setTimeout(() => {
+    const dismissed = localStorage.getItem('install_dismissed');
+    if (!dismissed) {
+      document.getElementById('install-banner').classList.add('show');
+    }
+  }, 3000);
+});
+
+function installApp() {
+  if (!deferredPrompt) return;
+  document.getElementById('install-banner').classList.remove('show');
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(choice => {
+    deferredPrompt = null;
+    if (choice.outcome === 'accepted') {
+      console.log('PWA installed');
+    }
+  });
+}
+
+function dismissInstall() {
+  document.getElementById('install-banner').classList.remove('show');
+  localStorage.setItem('install_dismissed', '1');
+}
+
+window.addEventListener('appinstalled', () => {
+  document.getElementById('install-banner').classList.remove('show');
+  deferredPrompt = null;
+});
+
+// iOS detection
+function isIOS() {
+  return /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+}
+function isInStandaloneMode() {
+  return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+}
+
+window.addEventListener('load', () => {
+  if (isIOS() && !isInStandaloneMode()) {
+    const dismissed = localStorage.getItem('ios_banner_dismissed');
+    if (!dismissed) {
+      setTimeout(() => {
+        document.getElementById('ios-banner').classList.add('show');
+        localStorage.setItem('ios_banner_dismissed', '1');
+      }, 4000);
+    }
+  }
+});
+
+// ════════════════════════════════════════════
+//  OFFLINE DETECTION
+// ════════════════════════════════════════════
+function showOfflineToast() {
+  const toast = document.getElementById('offline-toast');
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3500);
+}
+
+window.addEventListener('online', () => {
+  document.getElementById('offline-toast').textContent = '✅ Connexion rétablie';
+  showOfflineToast();
+});
+window.addEventListener('offline', () => {
+  document.getElementById('offline-toast').textContent = '📴 Hors-ligne — tout fonctionne !';
+  showOfflineToast();
+});
+
+// ════════════════════════════════════════════
+//  INIT
+// ════════════════════════════════════════════
+loadProgress();
+</script>
+</body>
+</html>
